@@ -383,7 +383,7 @@ export function RecentSales({ rows }: { rows: RecordRow[] }) {
           </TableHead>
           <tbody>
             {rows.map((s) => {
-              const status = saleStatusPill(s.saleStatus!);
+              const status = saleStatusPill(s.saleStatus!, s.owed);
               const pay = paymentPill(s.paid, s.owed, s.cancelled);
               return (
                 <tr key={s.id} className="pos-row border-t border-pos-paper-deep">

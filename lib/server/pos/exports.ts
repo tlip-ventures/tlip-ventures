@@ -148,7 +148,7 @@ export async function buildExport(list: string, params: ExportParams): Promise<E
   const meta = TAB_META[kind];
   const status = (r: RecordRow) =>
     kind === "sales"
-      ? saleStatusPill(r.saleStatus!).label
+      ? saleStatusPill(r.saleStatus!, r.owed).label
       : kind === "purchases"
         ? purchaseStatusPill(r.purchaseStatus!).label
         : returnStatusPill(r.items ?? 0, r.restocked ?? 0).label;

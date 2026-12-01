@@ -89,9 +89,15 @@ const ORANGE = "bg-pos-tint-orange text-pos-rust";
 
 export type StatusPill = { label: string; className: string };
 
-export function saleStatusPill(status: SaleStatus): StatusPill {
+/**
+ * `owed` is what the customer still has to pay on the sale. A sale saved as
+ * completed (a till sale left to "Pay later", or part paid) shows "In progress"
+ * until it is paid in full; only the label changes, never the stored status.
+ */
+export function saleStatusPill(status: SaleStatus, owed = 0): StatusPill {
   switch (status) {
     case "completed":
+      if (owed > 0) return { label: "In progress", className: ORANGE };
       return { label: "Completed", className: GREEN };
     case "ordered":
       return { label: "Ordered", className: ORANGE };
