@@ -255,6 +255,89 @@ export type Database = {
         }
         Relationships: []
       }
+      expense_categories: {
+        Row: {
+          created_at: string
+          id: number
+          is_active: boolean
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          is_active?: boolean
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          is_active?: boolean
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      expenses: {
+        Row: {
+          amount: number
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          category_id: number
+          created_at: string
+          created_by: string | null
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          note: string | null
+          payee: string | null
+          spent_on: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          amount: number
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          category_id: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          method: Database["public"]["Enums"]["payment_method"]
+          note?: string | null
+          payee?: string | null
+          spent_on: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          category_id?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          note?: string | null
+          payee?: string | null
+          spent_on?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "expense_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoice_items: {
         Row: {
           id: string
@@ -436,6 +519,81 @@ export type Database = {
           name?: string
           sells?: boolean
           sort_order?: number
+        }
+        Relationships: []
+      }
+      money_checks: {
+        Row: {
+          account: Database["public"]["Enums"]["payment_method"]
+          counted: number
+          created_at: string
+          created_by: string | null
+          expected: number | null
+          id: string
+          note: string | null
+        }
+        Insert: {
+          account: Database["public"]["Enums"]["payment_method"]
+          counted: number
+          created_at?: string
+          created_by?: string | null
+          expected?: number | null
+          id?: string
+          note?: string | null
+        }
+        Update: {
+          account?: Database["public"]["Enums"]["payment_method"]
+          counted?: number
+          created_at?: string
+          created_by?: string | null
+          expected?: number | null
+          id?: string
+          note?: string | null
+        }
+        Relationships: []
+      }
+      money_moves: {
+        Row: {
+          amount: number
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          created_by: string | null
+          from_account: Database["public"]["Enums"]["payment_method"] | null
+          id: string
+          kind: string
+          moved_on: string
+          note: string | null
+          to_account: Database["public"]["Enums"]["payment_method"] | null
+        }
+        Insert: {
+          amount: number
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          from_account?: Database["public"]["Enums"]["payment_method"] | null
+          id?: string
+          kind: string
+          moved_on: string
+          note?: string | null
+          to_account?: Database["public"]["Enums"]["payment_method"] | null
+        }
+        Update: {
+          amount?: number
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          from_account?: Database["public"]["Enums"]["payment_method"] | null
+          id?: string
+          kind?: string
+          moved_on?: string
+          note?: string | null
+          to_account?: Database["public"]["Enums"]["payment_method"] | null
         }
         Relationships: []
       }
@@ -2152,7 +2310,15 @@ export type Database = {
         Returns: number
       }
       pos_cancel_count: { Args: { p_count_id: string }; Returns: undefined }
+      pos_cancel_expense: {
+        Args: { p_id: string; p_reason: string }
+        Returns: undefined
+      }
       pos_cancel_invoice: { Args: { p_invoice_id: string }; Returns: undefined }
+      pos_cancel_money_move: {
+        Args: { p_id: string; p_reason: string }
+        Returns: undefined
+      }
       pos_cancel_purchase: {
         Args: { p_purchase_id: string }
         Returns: undefined
@@ -2232,6 +2398,10 @@ export type Database = {
               total: number
             }[]
           }
+      pos_count_money: {
+        Args: { p_account: string; p_counted: number; p_note?: string }
+        Returns: number
+      }
       pos_create_customer: {
         Args: { p_name: string; p_phone?: string }
         Returns: string
@@ -2279,6 +2449,11 @@ export type Database = {
         Args: { p_name: string; p_phone?: string }
         Returns: string
       }
+      pos_expense_summary: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      pos_expense_totals: { Args: { p_bounds: string[] }; Returns: number[] }
       pos_finish_count: { Args: { p_count_id: string }; Returns: number }
       pos_hold_sale: {
         Args: {
@@ -2364,6 +2539,7 @@ export type Database = {
               total: number
             }[]
           }
+      pos_money_overview: { Args: never; Returns: Json }
       pos_move_stock: {
         Args: {
           p_from: number
@@ -2374,6 +2550,7 @@ export type Database = {
         }
         Returns: Json
       }
+      pos_owner_money: { Args: { p_from: string; p_to: string }; Returns: Json }
       pos_people: {
         Args: never
         Returns: {
@@ -2506,6 +2683,12 @@ export type Database = {
             }
             Returns: undefined
           }
+      pos_save_expense: { Args: { p: Json }; Returns: string }
+      pos_save_expense_category: {
+        Args: { p_id: number; p_is_active?: boolean; p_name: string }
+        Returns: number
+      }
+      pos_save_money_move: { Args: { p: Json }; Returns: string }
       pos_save_product: { Args: { p: Json }; Returns: string }
       pos_save_purchase: {
         Args: { p: Json }
@@ -2554,6 +2737,15 @@ export type Database = {
           qty: number
           revenue: number
         }[]
+      }
+      pos_update_customer: {
+        Args: {
+          p_customer_id: string
+          p_name: string
+          p_notes: string
+          p_phone: string
+        }
+        Returns: undefined
       }
       pos_update_delivery: {
         Args: {
