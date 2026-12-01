@@ -29,7 +29,7 @@ export default async function SalePage({ params }: PageProps<"/pos/sales/[id]">)
   const [sale, receipt, riders] = await Promise.all([getSaleDetail(id), getSaleReceipt(id), listRiders()]);
   if (!sale || !receipt) notFound();
 
-  const status = saleStatusPill(sale.status);
+  const status = saleStatusPill(sale.status, sale.owed);
   const pay = paymentPill(sale.paid, sale.owed, sale.cancelled);
   // A basket sent from the website that hasn't been paid yet.
   const waiting = sale.source === "website" && (sale.status === "ordered" || sale.status === "pending");

@@ -38,7 +38,7 @@ const PATHS: Record<RecordKind, string> = { sales: "/pos/sales", purchases: "/po
 const SETTLE_KIND = { sales: "sale", purchases: "purchase", returns: "refund" } as const;
 
 function statusFor(row: RecordRow) {
-  if (row.kind === "sales") return saleStatusPill(row.saleStatus!);
+  if (row.kind === "sales") return saleStatusPill(row.saleStatus!, row.owed);
   if (row.kind === "purchases") return purchaseStatusPill(row.purchaseStatus!);
   return returnStatusPill(row.items ?? 0, row.restocked ?? 0);
 }

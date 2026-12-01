@@ -11,6 +11,9 @@ describe("record pills", () => {
 
   it("labels statuses", () => {
     expect(saleStatusPill("completed").label).toBe("Completed");
+    expect(saleStatusPill("completed", 0).label).toBe("Completed");
+    expect(saleStatusPill("completed", 300).label).toBe("In progress");
+    expect(saleStatusPill("voided", 300).label).toBe("Cancelled");
     expect(saleStatusPill("voided").label).toBe("Cancelled");
     expect(saleStatusPill("on_hold").label).toBe("On hold");
     expect(saleStatusPill("reserved").label).toBe("Reserved");
